@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Email Template for Order Confirmation -->
+        <record id="email_template_order_confirmation" model="mail.template">
+            <field name="name">Order Confirmation - Arabic</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">تأكيد الطلب رقم ${object.name}</field>
+            <field name="email_from">${(object.user_id.email_formatted or user.email_formatted) | safe}</field>
+            <field name="email_to">${object.partner_id.email | safe}</field>
+            <field name="lang">${object.partner_id.lang}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-family: 'Lucida Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: #FFFFFF; direction: rtl;">
+    
+    <table border="0" cellpadding="0" cellspacing="0" style="padding-top: 16px; background-color: #FFFFFF; font-family:'Lucida Grande',Ubuntu,Arial,Verdana,sans-serif; color: rgb(34, 34, 34); width: 100%; margin:0px auto;">
+        <tbody>
+            <!-- HEADER -->
+            <tr>
+                <td align="center">
+                    <table border="0" cellpadding="0" cellspacing="0" width="590" style="padding: 16px; background-color: #FFFFFF; color: rgb(34, 34, 34); border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; border: 1px solid rgb(200, 200, 200);">
+                        <tr>
+                            <td align="center" style="min-width: 590px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-width: 590px; background-color: white; padding: 0px 8px 0px 8px; border-collapse:separate;">
+                                    <tr>
+                                        <td valign="middle">
+                                            <span style="font-size: 20px; color: #875A7B; font-weight: bold;">
+                                                ${object.company_id.name}
+                                            </span>
+                                        </td>
+                                        <td valign="middle" align="right">
+                                            <img style="padding: 0px; margin: 0px; height: auto; width: 80px;" src="/logo.png?company=${object.company_id.id}" alt="${object.company_id.name}"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="text-align:center;">
+                                            <hr width="100%" style="background-color:rgb(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-height:1px;line-height:0; margin: 16px 0px 16px 0px;"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            
+            <!-- CONTENT -->
+            <tr>
+                <td align="center">
+                    <table border="0" cellpadding="0" cellspacing="0" width="590" style="padding: 16px; background-color: #FFFFFF; color: rgb(34, 34, 34); border-left: 1px solid rgb(200, 200, 200); border-right: 1px solid rgb(200, 200, 200); border-bottom: 1px solid rgb(200, 200, 200);">
+                        <tr>
+                            <td align="center" style="min-width: 590px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-width: 590px; background-color: white; padding: 0px 8px 0px 8px; border-collapse:separate;">
+                                    
+                                    <!-- Greeting -->
+                                    <tr>
+                                        <td valign="top" style="font-size: 13px; text-align: right;">
+                                            <div>
+                                                <p style="font-size: 16px; color: #875A7B; font-weight: bold;">
+                                                    عزيزنا العميل ${object.partner_id.name}،
+                                                </p>
+                                                
+                                                <p style="font-size: 14px; line-height: 1.6;">
+                                                    نشكركم لاختياركم خدماتنا. يسعدنا إبلاغكم بأنه تم تأكيد طلبكم بنجاح.
+                                                </p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Order Details -->
+                                    <tr>
+                                        <td style="border-collapse:separate; text-align: right;">
+                                            <table cellpadding="8" cellspacing="0" style="width: 100%; border: 1px solid #e1e1e1; border-collapse: separate; border-radius: 5px; margin: 16px 0;">
+                                                <tr style="background-color: #f8f9fa;">
+                                                    <td style="font-weight: bold; border-bottom: 1px solid #e1e1e1;">تفاصيل الطلب</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <strong>رقم الطلب:</strong> ${object.name}<br/>
+                                                        <strong>تاريخ الطلب:</strong> ${format_date(object.date_order, lang_code=object.partner_id.lang)}<br/>
+                                                        <strong>إجمالي المبلغ:</strong> ${format_amount(object.amount_total, object.currency_id)}<br/>
+                                                        % if object.partner_id.phone:
+                                                        <strong>رقم الهاتف:</strong> ${object.partner_id.phone}<br/>
+                                                        % endif
+                                                        % if object.partner_shipping_id and object.partner_shipping_id != object.partner_id:
+                                                        <strong>عنوان التسليم:</strong> ${object.partner_shipping_id.contact_address_complete}<br/>
+                                                        % endif
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Delivery Information -->
+                                    <tr>
+                                        <td style="border-collapse:separate; text-align: right;">
+                                            <table cellpadding="8" cellspacing="0" style="width: 100%; border: 1px solid #28a745; border-collapse: separate; border-radius: 5px; margin: 16px 0; background-color: #f8fff8;">
+                                                <tr style="background-color: #28a745; color: white;">
+                                                    <td style="font-weight: bold;">معلومات التسليم</td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="font-size: 16px; font-weight: bold; color: #28a745;">
+                                                        ✅ تم تأكيد طلبكم بنجاح!<br/>
+                                                        📦 ${object.get_delivery_timeline_text()}
+                                                        % if object.get_estimated_delivery_date():
+                                                        <br/>📅 التاريخ المتوقع للتسليم: ${object.get_estimated_delivery_date()}
+                                                        % endif
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Order Lines -->
+                                    % if object.order_line:
+                                    <tr>
+                                        <td style="border-collapse:separate; text-align: right;">
+                                            <table cellpadding="8" cellspacing="0" style="width: 100%; border: 1px solid #e1e1e1; border-collapse: separate; border-radius: 5px; margin: 16px 0;">
+                                                <tr style="background-color: #f8f9fa;">
+                                                    <td colspan="4" style="font-weight: bold; border-bottom: 1px solid #e1e1e1;">تفاصيل المنتجات</td>
+                                                </tr>
+                                                <tr style="background-color: #f8f9fa; font-weight: bold;">
+                                                    <td style="border-bottom: 1px solid #e1e1e1;">المنتج</td>
+                                                    <td style="border-bottom: 1px solid #e1e1e1; text-align: center;">الكمية</td>
+                                                    <td style="border-bottom: 1px solid #e1e1e1; text-align: center;">السعر</td>
+                                                    <td style="border-bottom: 1px solid #e1e1e1; text-align: center;">المجموع</td>
+                                                </tr>
+                                                % for line in object.order_line:
+                                                <tr>
+                                                    <td style="border-bottom: 1px solid #f0f0f0;">${line.product_id.name}</td>
+                                                    <td style="border-bottom: 1px solid #f0f0f0; text-align: center;">${line.product_uom_qty} ${line.product_uom.name}</td>
+                                                    <td style="border-bottom: 1px solid #f0f0f0; text-align: center;">${format_amount(line.price_unit, object.currency_id)}</td>
+                                                    <td style="border-bottom: 1px solid #f0f0f0; text-align: center;">${format_amount(line.price_subtotal, object.currency_id)}</td>
+                                                </tr>
+                                                % endfor
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    % endif
+                                    
+                                    <!-- Contact Information -->
+                                    <tr>
+                                        <td style="border-collapse:separate; text-align: right;">
+                                            <div style="margin: 16px 0; padding: 16px; background-color: #f8f9fa; border-radius: 5px;">
+                                                <p style="font-size: 14px; margin: 0;">
+                                                    <strong>للاستفسارات أو المساعدة:</strong><br/>
+                                                    % if object.user_id.phone:
+                                                    📞 الهاتف: ${object.user_id.phone}<br/>
+                                                    % endif
+                                                    📧 البريد الإلكتروني: ${object.user_id.email}<br/>
+                                                    % if object.company_id.website:
+                                                    🌐 الموقع الإلكتروني: ${object.company_id.website}
+                                                    % endif
+                                                </p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Thank you message -->
+                                    <tr>
+                                        <td valign="top" style="font-size: 13px; text-align: right;">
+                                            <div style="margin: 16px 0;">
+                                                <p style="font-size: 14px; line-height: 1.6;">
+                                                    نشكركم مرة أخرى لثقتكم بنا، ونتطلع لخدمتكم دائماً.
+                                                </p>
+                                                <p style="font-size: 14px; font-weight: bold; color: #875A7B;">
+                                                    مع أطيب التحيات،<br/>
+                                                    فريق ${object.company_id.name}
+                                                </p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            
+            <!-- FOOTER -->
+            <tr>
+                <td align="center">
+                    <table border="0" cellpadding="0" cellspacing="0" width="590" style="padding: 16px; background-color: #f8f9fa; color: rgb(34, 34, 34); border: 1px solid rgb(200, 200, 200); border-bottom-left-radius: 10px !important; border-bottom-right-radius: 10px !important;">
+                        <tr>
+                            <td align="center" style="min-width: 590px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-width: 590px; background-color: #f8f9fa; padding: 0px 8px 0px 8px; border-collapse:separate;">
+                                    <tr>
+                                        <td valign="middle" align="center" style="font-size: 12px; color: #666;">
+                                            هذه رسالة تلقائية، يرجى عدم الرد عليها مباشرة.
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+            </field>
+        </record>
+        
+    </data>
+</odoo>

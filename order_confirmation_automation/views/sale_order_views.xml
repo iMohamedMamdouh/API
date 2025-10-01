@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Inherit Sale Order Form View to add confirmation email button -->
+        <record id="view_order_form_inherit_confirmation_email" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.confirmation.email</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                
+                <!-- Add button in the header -->
+                <xpath expr="//header" position="inside">
+                    <button name="action_send_confirmation_email" 
+                            type="object" 
+                            string="إرسال تأكيد الطلب"
+                            class="btn-primary"
+                            attrs="{'invisible': [('state', 'not in', ['sale', 'done'])]}"
+                            help="إرسال رسالة تأكيد الطلب للعميل مع معلومات التسليم"/>
+                </xpath>
+                
+                <!-- Add fields to track email status and delivery days -->
+                <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                    <field name="confirmation_email_sent" readonly="1"/>
+                    <field name="estimated_delivery_days" 
+                           attrs="{'readonly': [('state', 'in', ['sale', 'done', 'cancel'])]}"/>
+                </xpath>
+                
+            </field>
+        </record>
+        
+        <!-- Add fields to tree view for better visibility -->
+        <record id="view_quotation_tree_inherit_confirmation_email" model="ir.ui.view">
+            <field name="name">sale.order.tree.inherit.confirmation.email</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_quotation_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='amount_total']" position="after">
+                    <field name="confirmation_email_sent" string="تم إرسال التأكيد"/>
+                    <field name="estimated_delivery_days" string="أيام التسليم"/>
+                </xpath>
+            </field>
+        </record>
+        
+        <!-- Add fields to search view -->
+        <record id="view_sales_order_filter_inherit_confirmation_email" model="ir.ui.view">
+            <field name="name">sale.order.search.inherit.confirmation.email</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                    <separator/>
+                    <filter string="تم إرسال التأكيد" name="confirmation_sent" 
+                            domain="[('confirmation_email_sent', '=', True)]"/>
+                    <filter string="لم يتم إرسال التأكيد" name="confirmation_not_sent" 
+                            domain="[('confirmation_email_sent', '=', False), ('state', 'in', ['sale', 'done'])]"/>
+                </xpath>
+                
+                <xpath expr="//group" position="inside">
+                    <filter string="حالة إرسال التأكيد" name="group_by_confirmation_status" 
+                            context="{'group_by': 'confirmation_email_sent'}"/>
+                </xpath>
+            </field>
+        </record>
+        
+    </data>
+</odoo>
